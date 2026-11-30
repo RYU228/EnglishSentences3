@@ -21,132 +21,142 @@
         .chunk-slash {
             color: #6366f1;
             font-weight: 800;
-            padding: 0 3px;
+            padding: 0 4px;
         }
     </style>
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden">
 
-    <!-- 상단 헤더 -->
-    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm z-10 shrink-0">
+    <!-- 상단 헤더 (연동 상태 배지 통합으로 메인 공간 확보) -->
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2 flex items-center justify-between shadow-sm z-20 shrink-0">
         <div class="flex items-center space-x-2 min-w-0">
-            <span class="text-xl shrink-0">🎧</span>
-            <h1 class="font-bold text-base text-slate-800 truncate max-w-[140px] sm:max-w-[220px]" id="current-topic-title">영어 귀뚫기 훈련</h1>
+            <span class="text-lg shrink-0">🎧</span>
+            <h1 class="font-bold text-sm sm:text-base text-slate-800 truncate max-w-[150px] sm:max-w-[300px] md:max-w-[420px]" id="current-topic-title">영어 귀뚫기 훈련</h1>
+            <div class="hidden sm:flex items-center space-x-1.5 bg-slate-50 border border-slate-200 px-2.5 py-0.5 rounded-full shrink-0">
+                <span id="db-status-badge" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-[11px] font-medium text-slate-600" id="db-status-text">로컬 DB</span>
+                <span class="text-slate-300">|</span>
+                <span id="tts-status-tag" class="text-[11px] font-medium text-slate-600">기본 TTS</span>
+            </div>
         </div>
-        <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-            <button type="button" onclick="openTopicModal()" class="bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+        <div class="flex items-center space-x-1.5 shrink-0">
+            <button type="button" onclick="openTopicModal()" class="bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
                 📚 주제선택
             </button>
-            <button type="button" onclick="openStatsModal()" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+            <button type="button" onclick="openStatsModal()" class="bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
                 📊 통계
             </button>
-            <button type="button" onclick="openConfigModal()" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+            <button type="button" onclick="openConfigModal()" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
                 ⚙️ 설정
             </button>
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-1 flex flex-col p-4 max-w-lg mx-auto w-full overflow-hidden justify-between">
+    <!-- 메인 컨텐츠 영역 (가로 화면에서 좌우 꽉 차게 확장) -->
+    <main class="flex-1 flex flex-col px-2.5 sm:px-4 py-2 max-w-6xl mx-auto w-full overflow-hidden justify-between gap-2">
         
-        <!-- 상단 정보 및 진행 상황 -->
-        <div class="flex items-center justify-between mb-2 shrink-0">
-            <div class="text-xs font-medium text-slate-500" id="sentence-counter">주제 1 / 1</div>
-            <div class="flex items-center space-x-2">
-                <span id="tts-status-tag" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
-                    기본 TTS
-                </span>
-                <div class="flex items-center space-x-1">
-                    <span id="db-status-badge" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span class="text-xs text-slate-400" id="db-status-text">로컬 DB</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 카드 영역 -->
-        <div class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between overflow-y-auto relative mb-2">
+        <!-- 카드 영역 (상단 컨트롤 고정 + 본문만 스크롤) -->
+        <div class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden relative">
             
-            <!-- 단계 표시 및 배속/영작 버튼 -->
-            <div class="shrink-0">
-                <div class="flex items-center justify-between mb-3">
-                    <span id="step-badge" class="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full border border-indigo-100">
+            <!-- 고정 상단 컨트롤 바 (소리듣기 버튼 줄 스크롤 고정) -->
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center space-x-2 min-w-0">
+                    <span id="step-badge" class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
                         Step 1
                     </span>
-                    
-                    <div class="flex items-center space-x-1.5">
-                        <button type="button" onclick="toggleWritingMode()" id="writing-mode-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                            ✏️ 영작: <span id="writing-status" class="text-slate-500">OFF</span>
-                        </button>
-                        <button type="button" id="speed-btn" onclick="toggleSpeed()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-                            🚀 <span id="speed-text">1.0x</span>
-                        </button>
-                        <button type="button" id="tts-play-btn" onclick="speakCurrentContent()" class="p-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition flex items-center justify-center" title="음성 듣기">
-                            <span id="tts-btn-icon" class="text-base">🔊</span>
-                        </button>
-                    </div>
+                    <span id="sentence-counter" class="text-xs font-bold text-slate-600 shrink-0">
+                        주제 1/1
+                    </span>
+                    <span id="step-inline-desc" class="hidden md:inline text-xs text-slate-500 truncate">
+                        화면을 보지 않고 전체 스크립트를 귀로만 듣습니다.
+                    </span>
                 </div>
-
-                <h2 id="step-title" class="text-xs font-bold text-indigo-900 mb-1">단계 안내</h2>
-                <p id="step-desc" class="text-[11px] text-slate-500 mb-3 leading-relaxed">단계별 설명이 여기에 표시됩니다.</p>
-            </div>
-
-            <!-- 핵심 문장 컨텐츠 (운전 중 가독성 최우선 대형 폰트) -->
-            <div class="my-auto py-3 border-y border-slate-100 flex flex-col items-center justify-center">
-                <div id="content-display" class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug text-center tracking-tight">
-                    로딩 중...
-                </div>
-                <div id="writing-display" class="hidden text-center w-full">
-                    <div class="text-[11px] font-semibold text-indigo-600 mb-1">🧠 한글 보고 영작하기</div>
-                    <div id="writing-ko-prompt" class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">한국어 해석</div>
-                    <button type="button" onclick="revealWritingAnswer()" id="reveal-btn" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-4 py-2 rounded-xl text-xs font-bold transition">
-                        👁️ 정답(영어 원문) 보기
+                
+                <div class="flex items-center space-x-1.5 shrink-0 ml-auto">
+                    <button type="button" onclick="toggleWritingMode()" id="writing-mode-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        ✏️ 영작: <span id="writing-status" class="text-slate-500">OFF</span>
                     </button>
-                    <div id="writing-answer-box" class="hidden mt-3 p-3 bg-slate-50 rounded-xl text-lg font-semibold text-slate-900">
-                        영어 원문
-                    </div>
+                    <button type="button" id="speed-btn" onclick="toggleSpeed()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1">
+                        🚀 <span id="speed-text">1.0x</span>
+                    </button>
+                    <button type="button" id="tts-play-btn" onclick="speakCurrentContent()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-sm" title="음성 듣기">
+                        <span id="tts-btn-icon" class="text-sm">🔊</span>
+                        <span>듣기</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- 하단부 추가 기능 영역 -->
-            <div class="space-y-2 mt-2 shrink-0">
-                <div id="expressions-container" class="hidden flex flex-wrap gap-1.5 items-center">
-                    <span class="text-[10px] font-bold text-slate-400 mr-0.5">🔑 핵심표현:</span>
-                    <div id="expression-chips" class="flex flex-wrap gap-1.5"></div>
+            <!-- 스크롤 가능한 메인 학습 컨텐츠 영역 -->
+            <div id="card-scroll-body" class="flex-1 overflow-y-auto px-4 sm:px-6 py-3 flex flex-col justify-between">
+                
+                <!-- 모바일 세로 화면용 짧은 단계 안내 -->
+                <div class="md:hidden text-center mb-1 shrink-0">
+                    <p id="step-desc-mobile" class="text-xs text-slate-500 leading-snug">단계별 설명이 여기에 표시됩니다.</p>
                 </div>
 
-                <div id="patterns-container" class="hidden bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                    <div class="text-[10px] font-bold text-indigo-600 mb-1">🔄 변형 패턴 연습 (터치 시 재생)</div>
-                    <div id="pattern-list" class="space-y-1"></div>
-                </div>
-
-                <div id="ko-box" class="bg-slate-50 p-2.5 rounded-xl">
-                    <div class="text-[10px] font-semibold text-slate-400 mb-0.5">💡 한국어 해석</div>
-                    <div id="ko-display" class="text-xs text-slate-700 leading-normal">
-                        해석 내용
+                <!-- 핵심 문장 컨텐츠 (운전 중 가독성 최우선 대형 폰트) -->
+                <div class="my-auto py-3 sm:py-4 flex flex-col items-center justify-center">
+                    <div id="content-display" class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 leading-snug text-center tracking-tight break-keep">
+                        로딩 중...
+                    </div>
+                    <div id="writing-display" class="hidden text-center w-full max-w-3xl mx-auto">
+                        <div class="text-xs font-bold text-indigo-600 mb-1.5">🧠 한글 보고 영작하기</div>
+                        <div id="writing-ko-prompt" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 mb-4 leading-snug">한국어 해석</div>
+                        <button type="button" onclick="revealWritingAnswer()" id="reveal-btn" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-5 py-2.5 rounded-xl text-sm font-bold transition">
+                            👁️ 정답(영어 원문) 보기
+                        </button>
+                        <div id="writing-answer-box" class="hidden mt-3 p-4 bg-slate-50 rounded-xl text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                            영어 원문
+                        </div>
                     </div>
                 </div>
+
+                <!-- 하단부 해석, 핵심표현, 변형패턴 영역 (글씨 크기 확대) -->
+                <div class="space-y-2.5 mt-2 pt-3 border-t border-slate-100 shrink-0">
+                    
+                    <!-- 한국어 해석 박스 -->
+                    <div id="ko-box" class="bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
+                        <div class="text-xs font-bold text-slate-400 mb-1">💡 한국어 해석</div>
+                        <div id="ko-display" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed">
+                            해석 내용
+                        </div>
+                    </div>
+
+                    <!-- 핵심 표현 영역 -->
+                    <div id="expressions-container" class="hidden flex flex-wrap gap-2 items-center px-1">
+                        <span class="text-xs font-bold text-slate-500 mr-1">🔑 핵심표현:</span>
+                        <div id="expression-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- 변형 패턴 영역 -->
+                    <div id="patterns-container" class="hidden bg-indigo-50/40 px-4 py-3 rounded-xl border border-indigo-100">
+                        <div class="text-xs font-bold text-indigo-700 mb-2">🔄 변형 패턴 연습 (터치 시 재생)</div>
+                        <div id="pattern-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
-        <!-- 하단 네비게이션 바 -->
-        <nav class="grid grid-cols-5 gap-2 shrink-0">
-            <button type="button" onclick="changeStep(-1)" class="bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-xs text-slate-700 flex flex-col items-center justify-center shadow-sm">
+        <!-- 하단 네비게이션 바 (좌우 넓게 확장) -->
+        <nav class="grid grid-cols-5 gap-2.5 shrink-0">
+            <button type="button" onclick="changeStep(-1)" class="bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1 shadow-sm">
                 <span>◀</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">이전단계</span>
+                <span>이전단계</span>
             </button>
-            <button type="button" onclick="changeStep(1)" class="col-span-3 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1 shadow-md shadow-indigo-100 transition">
+            <button type="button" onclick="changeStep(1)" class="col-span-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white py-2.5 sm:py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-md shadow-indigo-100 transition">
                 <span id="next-btn-text">다음 단계로 ➔</span>
             </button>
-            <button type="button" onclick="nextTopic()" class="bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-xs text-slate-700 flex flex-col items-center justify-center shadow-sm">
+            <button type="button" onclick="nextTopic()" class="bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1 shadow-sm">
+                <span>다음주제</span>
                 <span>⏭️</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">다음주제</span>
             </button>
         </nav>
     </main>
 
     <!-- 주제 선택 모달 -->
     <div id="topic-modal" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[80vh] flex flex-col">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[85vh] flex flex-col">
             <div class="flex justify-between items-center mb-4 border-b pb-3 shrink-0">
                 <h3 class="font-bold text-base text-slate-800">📚 학습할 주제(문제) 선택</h3>
                 <button type="button" onclick="closeTopicModal()" class="text-slate-400 hover:text-slate-600 text-lg px-2">✕</button>
@@ -158,7 +168,7 @@
 
     <!-- 통계 모달 -->
     <div id="stats-modal" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[80vh] flex flex-col">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[85vh] flex flex-col">
             <div class="flex justify-between items-center mb-4 border-b pb-3 shrink-0">
                 <h3 class="font-bold text-base text-slate-800">📊 주제별 학습 통계</h3>
                 <button type="button" onclick="closeStatsModal()" class="text-slate-400 hover:text-slate-600 text-lg px-2">✕</button>
@@ -170,7 +180,7 @@
 
     <!-- 설정 모달 -->
     <div id="config-modal" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h3 class="font-bold text-base text-slate-800">앱 서비스 연동 설정</h3>
                 <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 text-lg px-2">✕</button>
@@ -203,15 +213,16 @@
 
     <script>
         const steps = [
-            { step: 1, title: "Step 1: 전체 스크립트 귀로 듣기", desc: "화면을 보지 않고 주제 전체 문장을 연속해서 귀로만 듣습니다." },
-            { step: 2, title: "Step 2: 문장 단위 순차 학습", desc: "슬래시('/') 청크 호흡을 확인하며 문장을 1번부터 차례대로 학습합니다." },
-            { step: 3, title: "Step 3: 전체 스크립트 무한 섀도잉", desc: "전체 스크립트가 자동 반복됩니다. 원어민 호흡을 따라 말해보세요." }
+            { step: 1, title: "전체 스크립트 귀로 듣기", desc: "화면을 보지 않고 주제 전체 문장을 연속해서 귀로만 듣습니다." },
+            { step: 2, title: "문장 단위 순차 학습", desc: "슬래시('/') 청크 호흡을 확인하며 문장을 1번부터 차례대로 학습합니다." },
+            { step: 3, title: "전체 스크립트 무한 섀도잉", desc: "전체 스크립트가 자동 반복됩니다. 원어민 호흡을 따라 말해보세요." }
         ];
 
         let currentStepIdx = 0;        // 0: Step1, 1: Step2, 2: Step3
         let currentTopicIdx = 0;       // 현재 선택된 메인 주제 인덱스
         let currentSubSentenceIdx = 0; // Step 2에서 현재 보고 있는 서브 문장 인덱스
         let currentAudioObject = null;
+        let speechPlayToken = 0;       // 비동기 TTS 요청 겹침 방지 토큰
         let selectedSpeed = 1.0;
         let isWritingMode = false;
 
@@ -276,6 +287,13 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
+                // iOS Safari speechSynthesis 음성 목록 사전 로드
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                    window.speechSynthesis.onvoiceschanged = () => {
+                        window.speechSynthesis.getVoices();
+                    };
+                }
                 loadAllConfigs();
                 renderCurrentView();
             } catch (e) {
@@ -291,8 +309,11 @@
                 if (gKey && document.getElementById('g-api-key')) {
                     document.getElementById('g-api-key').value = gKey;
                     document.getElementById('g-voice-name').value = gVoice;
-                    document.getElementById('tts-status-tag').className = "text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700";
-                    document.getElementById('tts-status-tag').innerText = "Google TTS";
+                    const ttsTag = document.getElementById('tts-status-tag');
+                    if (ttsTag) {
+                        ttsTag.className = "text-[11px] font-bold text-indigo-600";
+                        ttsTag.innerText = "Google TTS";
+                    }
                 }
 
                 const url = localStorage.getItem('sb_url');
@@ -352,7 +373,7 @@
                 }
                 supabaseClient = window.supabase.createClient(url, key);
                 document.getElementById('db-status-badge').className = "inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-                document.getElementById('db-status-text').innerText = "Supabase 연동";
+                document.getElementById('db-status-text').innerText = "Supabase";
                 fetchTopicsAndSentences();
             } catch (e) {
                 console.error("Supabase Init Error:", e);
@@ -421,6 +442,26 @@
             }
         }
 
+        function stopAllAudio() {
+            speechPlayToken++;
+            if (currentAudioObject) {
+                try {
+                    currentAudioObject.onended = null;
+                    currentAudioObject.onerror = null;
+                    currentAudioObject.pause();
+                    currentAudioObject.currentTime = 0;
+                } catch (_) {}
+                currentAudioObject = null;
+            }
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (_) {}
+            }
+            const btnIcon = document.getElementById('tts-btn-icon');
+            if (btnIcon) btnIcon.innerText = "🔊";
+        }
+
         function toggleSpeed() {
             selectedSpeed = selectedSpeed === 1.0 ? 0.75 : 1.0;
             document.getElementById('speed-text').innerText = `${selectedSpeed}x`;
@@ -439,21 +480,58 @@
             document.getElementById('reveal-btn').classList.add('hidden');
         }
 
-        // 텍스트 직접 재생 헬퍼 (핵심표현/변형패턴 클릭 시 사용)
+        // 브라우저 기본 TTS 폴백 함수 (모바일 사파리 cancel() 직후 무음 현상 방지 딜레이 포함)
+        function playBrowserTTS(cleanedText, loop, token) {
+            const btnIcon = document.getElementById('tts-btn-icon');
+            if (!('speechSynthesis' in window)) {
+                btnIcon.innerText = "🔊";
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+            } catch (_) {}
+
+            setTimeout(() => {
+                if (token !== speechPlayToken) return;
+                const utterance = new SpeechSynthesisUtterance(cleanedText);
+                utterance.lang = 'en-US';
+                utterance.rate = selectedSpeed;
+
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang === 'en-US' && v.localService) || voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                utterance.onend = () => {
+                    if (token !== speechPlayToken) return;
+                    if (loop && currentStepIdx === 2) {
+                        playBrowserTTS(cleanedText, true, token);
+                    } else {
+                        btnIcon.innerText = "🔊";
+                    }
+                };
+                utterance.onerror = () => {
+                    if (token === speechPlayToken) btnIcon.innerText = "🔊";
+                };
+
+                window.speechSynthesis.speak(utterance);
+                btnIcon.innerText = "🔊";
+            }, 60);
+        }
+
+        // 텍스트 직접 재생 헬퍼 (이전 재생 중단 후 새 음성 안정적 재생)
         async function speakSpecificText(customText, loop = false) {
             const cleanedText = cleanTextForSpeech(customText);
             if (!cleanedText) return;
 
+            stopAllAudio();
+            const currentToken = speechPlayToken;
+
             const apiKey = localStorage.getItem('g_api_key');
             const voiceName = localStorage.getItem('g_voice_name') || 'en-US-Neural2-F';
-
-            if (currentAudioObject) {
-                currentAudioObject.pause();
-                currentAudioObject = null;
-            }
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
 
             const btnIcon = document.getElementById('tts-btn-icon');
             btnIcon.innerText = "⏳";
@@ -472,31 +550,45 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(requestBody)
                     });
+                    if (currentToken !== speechPlayToken) return;
+
                     const data = await response.json();
+                    if (currentToken !== speechPlayToken) return;
+
                     if (data.audioContent) {
                         const audio = new Audio("data:audio/mp3;base64," + data.audioContent);
                         audio.playbackRate = selectedSpeed;
                         audio.loop = loop;
                         currentAudioObject = audio;
-                        audio.play();
-                        audio.onended = () => { if (!audio.loop) btnIcon.innerText = "🔊"; };
-                        btnIcon.innerText = "🔊";
-                    } else { btnIcon.innerText = "🔊"; }
-                } catch (e) { btnIcon.innerText = "🔊"; }
-            } else {
-                if (!('speechSynthesis' in window)) { btnIcon.innerText = "🔊"; return; }
-                const utterance = new SpeechSynthesisUtterance(cleanedText);
-                utterance.lang = 'en-US';
-                utterance.rate = selectedSpeed;
-                utterance.onend = () => {
-                    if (loop && currentStepIdx === 2) {
-                        speakSpecificText(customText, true);
+
+                        audio.onended = () => {
+                            if (currentToken === speechPlayToken && !audio.loop) {
+                                btnIcon.innerText = "🔊";
+                            }
+                        };
+                        audio.onerror = () => {
+                            if (currentToken === speechPlayToken) {
+                                playBrowserTTS(cleanedText, loop, currentToken);
+                            }
+                        };
+
+                        const playPromise = audio.play();
+                        if (playPromise !== undefined) {
+                            await playPromise;
+                        }
+                        if (currentToken === speechPlayToken) {
+                            btnIcon.innerText = "🔊";
+                        }
                     } else {
-                        btnIcon.innerText = "🔊";
+                        playBrowserTTS(cleanedText, loop, currentToken);
                     }
-                };
-                window.speechSynthesis.speak(utterance);
-                btnIcon.innerText = "🔊";
+                } catch (e) {
+                    if (currentToken === speechPlayToken) {
+                        playBrowserTTS(cleanedText, loop, currentToken);
+                    }
+                }
+            } else {
+                playBrowserTTS(cleanedText, loop, currentToken);
             }
         }
 
@@ -515,16 +607,14 @@
             }
         }
 
-        function renderCurrentView() {
+        function renderCurrentView(keepAudio = false) {
             if (!topicsData || topicsData.length === 0) return;
-            if (currentAudioObject) {
-                currentAudioObject.pause();
-                currentAudioObject = null;
-                document.getElementById('tts-btn-icon').innerText = "🔊";
+            if (!keepAudio) {
+                stopAllAudio();
             }
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+
+            const scrollBody = document.getElementById('card-scroll-body');
+            if (scrollBody) scrollBody.scrollTop = 0;
 
             const topic = topicsData[currentTopicIdx] || topicsData[0];
             const subSentences = topic.sentences || [];
@@ -536,12 +626,12 @@
             if (currentStepIdx === 1) {
                 document.getElementById('sentence-counter').innerText = `주제 ${currentTopicIdx + 1}/${topicsData.length} · 문장 ${currentSubSentenceIdx + 1}/${subSentences.length}`;
             } else {
-                document.getElementById('sentence-counter').innerText = `주제 ${currentTopicIdx + 1} / ${topicsData.length} (총 ${subSentences.length}문장)`;
+                document.getElementById('sentence-counter').innerText = `주제 ${currentTopicIdx + 1}/${topicsData.length} · 총 ${subSentences.length}문장`;
             }
 
             document.getElementById('step-badge').innerText = `Step ${st.step}`;
-            document.getElementById('step-title').innerText = st.title;
-            document.getElementById('step-desc').innerText = st.desc;
+            document.getElementById('step-inline-desc').innerText = st.desc;
+            document.getElementById('step-desc-mobile').innerText = st.desc;
 
             const contentDisplay = document.getElementById('content-display');
             const writingDisplay = document.getElementById('writing-display');
@@ -564,10 +654,10 @@
                 koBox.classList.remove('hidden');
 
                 if (currentStepIdx === 0) {
-                    contentDisplay.innerHTML = `<span class="text-slate-400 text-base font-normal">🎧 화면을 보지 말고 전체 스크립트를 귀로만 들어보세요</span>`;
+                    contentDisplay.innerHTML = `<span class="text-slate-400 text-lg sm:text-xl font-medium">🎧 화면을 보지 말고 전체 스크립트를 귀로만 들어보세요</span>`;
                 } else if (currentStepIdx === 1) {
                     contentDisplay.innerHTML = `
-                        <div class="text-indigo-600 text-xs font-bold mb-1.5">문장 ${currentSubSentenceIdx + 1} / ${subSentences.length}</div>
+                        <div class="text-indigo-600 text-xs sm:text-sm font-bold mb-2">문장 ${currentSubSentenceIdx + 1} / ${subSentences.length}</div>
                         <div>${formatSlashesForDisplay(activeSub.en)}</div>
                     `;
                 } else {
@@ -577,7 +667,7 @@
 
             document.getElementById('ko-display').innerText = targetKo || "";
 
-            // 핵심 표현 렌더링 (터치 시 원어민 발음 재생)
+            // 핵심 표현 렌더링 (글씨 크기 확대, 터치 시 원어민 발음 재생)
             const exprContainer = document.getElementById('expressions-container');
             const exprChips = document.getElementById('expression-chips');
             exprChips.innerHTML = '';
@@ -590,14 +680,14 @@
                 currentExprs.forEach(ex => {
                     const chip = document.createElement('button');
                     chip.type = "button";
-                    chip.className = "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-indigo-200 transition flex items-center gap-1";
+                    chip.className = "bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-800 text-sm font-bold px-3 py-1.5 rounded-lg border border-indigo-200 transition flex items-center gap-1.5";
                     chip.innerHTML = `<span>🔊</span><span>${ex}</span>`;
                     chip.onclick = () => speakSpecificText(ex, false);
                     exprChips.appendChild(chip);
                 });
             } else { exprContainer.classList.add('hidden'); }
 
-            // 변형 패턴 렌더링 (터치 시 원어민 발음 재생)
+            // 변형 패턴 렌더링 (글씨 크기 확대, 터치 시 원어민 발음 재생)
             const patternsContainer = document.getElementById('patterns-container');
             const patternList = document.getElementById('pattern-list');
             patternList.innerHTML = '';
@@ -610,8 +700,8 @@
                 currentPatterns.forEach(p => {
                     const btn = document.createElement('button');
                     btn.type = "button";
-                    btn.className = "w-full text-left text-[11px] text-slate-700 hover:text-indigo-700 font-medium bg-white hover:bg-indigo-50/50 p-2 rounded-lg border border-slate-200 transition flex items-center justify-between";
-                    btn.innerHTML = `<span>• ${formatSlashesForDisplay(p)}</span><span class="text-[10px] text-indigo-500 ml-2 shrink-0">🔊 듣기</span>`;
+                    btn.className = "w-full text-left text-sm sm:text-base text-slate-800 hover:text-indigo-700 font-semibold bg-white hover:bg-indigo-50/60 px-3.5 py-2.5 rounded-xl border border-slate-200 transition flex items-center justify-between gap-2 shadow-2xs";
+                    btn.innerHTML = `<span class="leading-snug">• ${formatSlashesForDisplay(p)}</span><span class="text-xs font-bold text-indigo-600 ml-2 shrink-0">🔊 듣기</span>`;
                     btn.onclick = () => speakSpecificText(p, false);
                     patternList.appendChild(btn);
                 });
@@ -627,7 +717,7 @@
             }
         }
 
-        // 단계 및 문장 순차 이동 로직
+        // 단계 및 문장 순차 이동 로직 (사용자 클릭 이벤트 컨텍스트 안에서 즉시 재생 호출)
         function changeStep(direction) {
             const topic = topicsData[currentTopicIdx] || topicsData[0];
             const subSentences = topic.sentences || [];
@@ -635,12 +725,12 @@
             if (currentStepIdx === 1) {
                 if (direction > 0 && currentSubSentenceIdx < subSentences.length - 1) {
                     currentSubSentenceIdx++;
-                    renderCurrentView();
+                    renderCurrentView(true);
                     speakCurrentContent();
                     return;
                 } else if (direction < 0 && currentSubSentenceIdx > 0) {
                     currentSubSentenceIdx--;
-                    renderCurrentView();
+                    renderCurrentView(true);
                     speakCurrentContent();
                     return;
                 }
@@ -662,6 +752,9 @@
 
             if (currentStepIdx === 1) {
                 currentSubSentenceIdx = direction > 0 ? 0 : Math.max(0, subSentences.length - 1);
+                renderCurrentView(true);
+                speakCurrentContent();
+                return;
             }
 
             renderCurrentView();
@@ -682,7 +775,7 @@
             } catch (e) {}
         }
 
-        // 모달 열기/닫기 헬퍼 (Tailwind flex/hidden 충돌 방지)
+        // 모달 열기/닫기 헬퍼
         function showModal(modalId) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
@@ -711,7 +804,7 @@
                 btn.innerHTML = `
                     <div class="min-w-0 pr-2">
                         <div class="font-bold text-sm truncate">${idx + 1}. ${t.title}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5 truncate">${t.description ? t.description + ' · ' : ''}총 ${count}개 문장</div>
+                        <div class="text-xs text-slate-500 mt-0.5 truncate">${t.description ? t.description + ' · ' : ''}총 ${count}개 문장</div>
                     </div>
                     <span class="text-xs text-indigo-600 font-bold shrink-0">${isSelected ? '학습 중' : '학습 ➔'}</span>
                 `;
@@ -740,8 +833,8 @@
                 div.className = "bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex justify-between items-center";
                 div.innerHTML = `
                     <div class="min-w-0 pr-2">
-                        <div class="text-xs font-bold text-slate-800 truncate">${idx + 1}. ${t.title}</div>
-                        <div class="text-[10px] text-slate-500 mt-0.5 truncate">${t.description || `총 ${t.sentences.length}문장`}</div>
+                        <div class="text-sm font-bold text-slate-800 truncate">${idx + 1}. ${t.title}</div>
+                        <div class="text-xs text-slate-500 mt-0.5 truncate">${t.description || `총 ${t.sentences.length}문장`}</div>
                     </div>
                     <div class="bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">${count}회 완료</div>
                 `;
