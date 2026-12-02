@@ -135,7 +135,7 @@
             </div>
         </div>
 
-        <!-- 하단 네비게이션 바 (듣기 버튼을 다음주제 자리로 이동 및 크게 배치) -->
+        <!-- 하단 네비게이션 바 (듣기 버튼 대형 배치) -->
         <nav class="grid grid-cols-6 gap-2.5 shrink-0">
             <button type="button" onclick="changeStep(-1)" class="col-span-1 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 py-3 sm:py-3.5 rounded-xl font-bold text-xs sm:text-sm text-slate-700 flex items-center justify-center gap-1 shadow-sm">
                 <span>◀</span>
@@ -186,12 +186,26 @@
                 <h4 class="font-semibold text-xs text-indigo-700 mb-2">🗣️ Google Cloud TTS 설정</h4>
                 <div class="space-y-2">
                     <input type="password" id="g-api-key" placeholder="Google Cloud API Key" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-                    <select id="g-voice-name" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white">
-                        <option value="en-US-Neural2-F">en-US-Neural2-F (여성 고품질)</option>
-                        <option value="en-US-Neural2-D">en-US-Neural2-D (남성 고품질)</option>
-                        <option value="en-US-Journey-F">en-US-Journey-F (대화체 여성)</option>
-                        <option value="en-US-Journey-D">en-US-Journey-D (대화체 남성)</option>
-                    </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-500 mb-1">화자 A (기본/여성)</label>
+                            <select id="g-voice-name" class="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white">
+                                <option value="en-US-Neural2-F">en-US-Neural2-F (여성 고품질)</option>
+                                <option value="en-US-Journey-F">en-US-Journey-F (대화체 여성)</option>
+                                <option value="en-US-Neural2-D">en-US-Neural2-D (남성 고품질)</option>
+                                <option value="en-US-Journey-D">en-US-Journey-D (대화체 남성)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-500 mb-1">화자 B (대화 상대)</label>
+                            <select id="g-voice-name-b" class="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white">
+                                <option value="en-US-Neural2-D">en-US-Neural2-D (남성 고품질)</option>
+                                <option value="en-US-Journey-D">en-US-Journey-D (대화체 남성)</option>
+                                <option value="en-US-Neural2-F">en-US-Neural2-F (여성 고품질)</option>
+                                <option value="en-US-Journey-F">en-US-Journey-F (대화체 여성)</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="mb-4 border-t pt-3">
@@ -210,9 +224,9 @@
 
     <script>
         const steps = [
-            { step: 1, title: "전체 스크립트 귀로 듣기", desc: "화면을 보지 않고 주제 전체 문장을 연속해서 귀로만 듣습니다." },
+            { step: 1, title: "전체 스크립트 귀로 듣기", desc: "화면을 보지 않고 주제 전체 문장을 순서대로 귀로만 듣습니다." },
             { step: 2, title: "문장 단위 순차 학습", desc: "슬래시('/') 청크 호흡을 확인하며 문장을 1번부터 차례대로 학습합니다." },
-            { step: 3, title: "전체 스크립트 무한 섀도잉", desc: "전체 스크립트가 자동 반복됩니다. 원어민 호흡을 따라 말해보세요." }
+            { step: 3, title: "전체 스크립트 한 번 섀도잉", desc: "전체 스크립트를 처음부터 끝까지 한 번 읽습니다. 원어민 호흡을 따라 말해보세요." }
         ];
 
         let currentStepIdx = 0;        // 0: Step1, 1: Step2, 2: Step3
@@ -223,28 +237,30 @@
         let selectedSpeed = 1.0;
         let isWritingMode = false;
 
-        // 메인-서브 계층형 기본 데이터 (DB 연동 전이나 오프라인 시 동작)
+        // 메인-서브 계층형 기본 데이터 (speaker: 'F' / 'A' | 'M' / 'B' 지원)
         let topicsData = [
             {
                 id: "default-topic-1",
-                title: "주말 동네 공원 산책 루틴",
-                description: "오픽 대화형 필수 스크립트 주제",
+                title: "주말 동네 공원 산책 대화",
+                description: "화자별 목소리 구분 대화형 스크립트",
                 sentences: [
                     {
                         id: "s-1",
                         sentence_order: 1,
-                        en: "Well, to be honest, / I usually spend my weekends / at a local park / near my apartment.",
-                        ko: "음, 솔직히 말해서, 저는 보통 주말을 아파트 근처 동네 공원에서 보냅니다.",
-                        expressions: ["to be honest", "local park"],
-                        patterns: ["I usually spend my weekends at a local park.", "I usually spend my evenings at home."]
+                        speaker: "F",
+                        en: "A: Hey, do you have any plans / this weekend?",
+                        ko: "A: 야, 이번 주말에 특별한 계획 있어?",
+                        expressions: ["have any plans", "this weekend"],
+                        patterns: ["Do you have any plans for tonight?"]
                     },
                     {
                         id: "s-2",
                         sentence_order: 2,
-                        en: "It’s a great place / to unwind / after a busy work week.",
-                        ko: "바쁜 한 주를 보낸 후에 긴장을 풀기에 아주 좋은 장소거든요.",
-                        expressions: ["unwind", "after a busy work week"],
-                        patterns: ["It's a great place to relax after work."]
+                        speaker: "M",
+                        en: "B: Not really. / I’ll probably go for a walk / at a local park / to unwind.",
+                        ko: "B: 딱히 없어. 아마 긴장을 풀려고 동네 공원에 산책하러 갈 것 같아.",
+                        expressions: ["go for a walk", "unwind"],
+                        patterns: ["I'll probably stay home / and just chill out."]
                     }
                 ]
             }
@@ -252,7 +268,7 @@
 
         let supabaseClient = null;
 
-        // 슬래시('/') 표시를 깔끔하게 강조하되 TTS 읽기는 자연스럽게 처리하는 헬퍼
+        // 슬래시('/') 표시를 깔끔하게 강조
         function formatSlashesForDisplay(text) {
             if (!text) return "";
             const escaped = text
@@ -262,10 +278,34 @@
             return escaped.replace(/\s*\/\s*/g, ' <span class="chunk-slash">/</span> ');
         }
 
-        // TTS 발음 시 슬래시('/') 기호 자체를 읽지 않도록 공백으로 치환
+        // TTS 발음 시 슬래시('/') 기호 및 앞쪽 화자 접두사("A:", "B:") 정리
         function cleanTextForSpeech(text) {
             if (!text) return "";
-            return text.replace(/\s*\/\s*/g, ' ').replace(/\s+/g, ' ').trim();
+            return text
+                .replace(/^\s*[A-Za-z0-9가-힣]+\s*:\s*/g, '')
+                .replace(/\s*\/\s*/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // speaker 컬럼 값('M', 'B', 'MALE', '2' 등)을 화자 B(남성/보조 음성) 여부로 판별
+        function isSecondarySpeaker(speakerVal, fallbackIdx = 0) {
+            if (speakerVal !== undefined && speakerVal !== null && String(speakerVal).trim() !== '') {
+                const s = String(speakerVal).trim().toUpperCase();
+                if (['M', 'MALE', 'B', 'SPEAKER_B', '2'].includes(s)) return true;
+                if (['F', 'FEMALE', 'A', 'SPEAKER_A', '1'].includes(s)) return false;
+            }
+            return fallbackIdx % 2 === 1;
+        }
+
+        function getVoiceConfigForSpeaker(useSecondaryVoice) {
+            const voiceA = localStorage.getItem('g_voice_name') || 'en-US-Neural2-F';
+            const voiceB = localStorage.getItem('g_voice_name_b') || 'en-US-Neural2-D';
+            return {
+                googleVoice: useSecondaryVoice ? voiceB : voiceA,
+                pitch: useSecondaryVoice ? 0.92 : 1.05,
+                preferMaleBrowser: useSecondaryVoice
+            };
         }
 
         // JSONB 컬럼이 문자열 또는 배열 형태로 올 수 있으므로 안전하게 배열로 변환
@@ -284,7 +324,6 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
-                // iOS Safari speechSynthesis 음성 목록 사전 로드
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.getVoices();
                     window.speechSynthesis.onvoiceschanged = () => {
@@ -303,9 +342,15 @@
             try {
                 const gKey = localStorage.getItem('g_api_key');
                 const gVoice = localStorage.getItem('g_voice_name') || 'en-US-Neural2-F';
+                const gVoiceB = localStorage.getItem('g_voice_name_b') || 'en-US-Neural2-D';
+                if (document.getElementById('g-voice-name')) {
+                    document.getElementById('g-voice-name').value = gVoice;
+                }
+                if (document.getElementById('g-voice-name-b')) {
+                    document.getElementById('g-voice-name-b').value = gVoiceB;
+                }
                 if (gKey && document.getElementById('g-api-key')) {
                     document.getElementById('g-api-key').value = gKey;
-                    document.getElementById('g-voice-name').value = gVoice;
                     const ttsTag = document.getElementById('tts-status-tag');
                     if (ttsTag) {
                         ttsTag.className = "text-[11px] font-bold text-indigo-600";
@@ -329,12 +374,14 @@
             try {
                 const gKey = document.getElementById('g-api-key').value.trim();
                 const gVoice = document.getElementById('g-voice-name').value;
+                const gVoiceB = document.getElementById('g-voice-name-b').value;
+                localStorage.setItem('g_voice_name', gVoice);
+                localStorage.setItem('g_voice_name_b', gVoiceB);
+
                 if (gKey) {
                     localStorage.setItem('g_api_key', gKey);
-                    localStorage.setItem('g_voice_name', gVoice);
                 } else {
                     localStorage.removeItem('g_api_key');
-                    localStorage.removeItem('g_voice_name');
                 }
 
                 const url = document.getElementById('sb-url').value.trim();
@@ -377,11 +424,11 @@
             }
         }
 
-        // 메인(topics)과 서브(script_sentences) 테이블 관계형 조회
+        // 메인(topics)과 서브(script_sentences) 테이블 관계형 조회 (speaker 컬럼 포함, 미존재 시 폴백)
         async function fetchTopicsAndSentences() {
             if (!supabaseClient) return;
             try {
-                const { data, error } = await supabaseClient
+                let { data, error } = await supabaseClient
                     .from('topics')
                     .select(`
                         id,
@@ -391,6 +438,7 @@
                         script_sentences (
                             id,
                             sentence_order,
+                            speaker,
                             en,
                             ko,
                             expressions,
@@ -398,6 +446,29 @@
                         )
                     `)
                     .order('created_at', { ascending: true });
+
+                // speaker 컬럼이 아직 생성되지 않은 DB 환경 폴백
+                if (error && String(error.message || '').includes('speaker')) {
+                    const fallbackRes = await supabaseClient
+                        .from('topics')
+                        .select(`
+                            id,
+                            title,
+                            description,
+                            created_at,
+                            script_sentences (
+                                id,
+                                sentence_order,
+                                en,
+                                ko,
+                                expressions,
+                                patterns
+                            )
+                        `)
+                        .order('created_at', { ascending: true });
+                    data = fallbackRes.data;
+                    error = fallbackRes.error;
+                }
 
                 if (error) {
                     console.error("DB Fetch Error:", error);
@@ -409,8 +480,9 @@
                         const sortedSentences = (topic.script_sentences || [])
                             .slice()
                             .sort((a, b) => (a.sentence_order || 0) - (b.sentence_order || 0))
-                            .map(s => ({
+                            .map((s, idx) => ({
                                 ...s,
+                                speaker: s.speaker || (idx % 2 === 1 ? 'M' : 'F'),
                                 expressions: normalizeStringArray(s.expressions),
                                 patterns: normalizeStringArray(s.patterns)
                             }));
@@ -422,6 +494,7 @@
                             sentences: sortedSentences.length > 0 ? sortedSentences : [{
                                 id: 'empty-' + topic.id,
                                 sentence_order: 1,
+                                speaker: 'F',
                                 en: '등록된 세부 문장이 없습니다.',
                                 ko: 'DB에서 해당 주제의 문장을 확인해 주세요.',
                                 expressions: [],
@@ -477,67 +550,73 @@
             document.getElementById('reveal-btn').classList.add('hidden');
         }
 
-        // 브라우저 기본 TTS 폴백 함수 (모바일 사파리 cancel() 직후 무음 현상 방지 딜레이 포함)
-        function playBrowserTTS(cleanedText, loop, token) {
-            const btnIcon = document.getElementById('tts-btn-icon');
-            if (!('speechSynthesis' in window)) {
-                btnIcon.innerText = "🔊";
-                return;
-            }
-
-            try {
-                window.speechSynthesis.cancel();
-                if (window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
+        // 브라우저 기본 TTS 단일 문장 재생 (완료 시 Promise 반환)
+        function playBrowserSingle(cleanedText, voiceCfg, token) {
+            return new Promise((resolve) => {
+                if (!('speechSynthesis' in window) || token !== speechPlayToken) {
+                    resolve();
+                    return;
                 }
-            } catch (_) {}
 
-            setTimeout(() => {
-                if (token !== speechPlayToken) return;
-                const utterance = new SpeechSynthesisUtterance(cleanedText);
-                utterance.lang = 'en-US';
-                utterance.rate = selectedSpeed;
-
-                const voices = window.speechSynthesis.getVoices();
-                const enVoice = voices.find(v => v.lang === 'en-US' && v.localService) || voices.find(v => v.lang.startsWith('en'));
-                if (enVoice) utterance.voice = enVoice;
-
-                utterance.onend = () => {
-                    if (token !== speechPlayToken) return;
-                    if (loop && currentStepIdx === 2) {
-                        playBrowserTTS(cleanedText, true, token);
-                    } else {
-                        btnIcon.innerText = "🔊";
+                try {
+                    window.speechSynthesis.cancel();
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
                     }
-                };
-                utterance.onerror = () => {
-                    if (token === speechPlayToken) btnIcon.innerText = "🔊";
-                };
+                } catch (_) {}
 
-                window.speechSynthesis.speak(utterance);
-                btnIcon.innerText = "🔊";
-            }, 60);
+                setTimeout(() => {
+                    if (token !== speechPlayToken) {
+                        resolve();
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(cleanedText);
+                    utterance.lang = 'en-US';
+                    utterance.rate = selectedSpeed;
+                    utterance.pitch = voiceCfg.pitch || 1.0;
+
+                    const voices = window.speechSynthesis.getVoices();
+                    let chosenVoice = null;
+                    if (voiceCfg.preferMaleBrowser) {
+                        chosenVoice = voices.find(v => v.lang.startsWith('en') && /male|david|daniel|mark|alex|aaron|guy/i.test(v.name));
+                    } else {
+                        chosenVoice = voices.find(v => v.lang.startsWith('en') && /female|samantha|victoria|karen|zira|aria/i.test(v.name));
+                    }
+                    if (!chosenVoice) {
+                        chosenVoice = voices.find(v => v.lang === 'en-US' && v.localService) || voices.find(v => v.lang.startsWith('en'));
+                    }
+                    if (chosenVoice) utterance.voice = chosenVoice;
+
+                    let settled = false;
+                    const done = () => {
+                        if (!settled) {
+                            settled = true;
+                            resolve();
+                        }
+                    };
+
+                    utterance.onend = done;
+                    utterance.onerror = done;
+
+                    window.speechSynthesis.speak(utterance);
+                }, 60);
+            });
         }
 
-        // 텍스트 직접 재생 헬퍼 (이전 재생 중단 후 새 음성 안정적 재생)
-        async function speakSpecificText(customText, loop = false) {
-            const cleanedText = cleanTextForSpeech(customText);
-            if (!cleanedText) return;
-
-            stopAllAudio();
-            const currentToken = speechPlayToken;
+        // 단일 항목 음성 재생 (화자 voiceCfg 적용)
+        async function playSingleItem(rawText, voiceCfg, token) {
+            const cleanedText = cleanTextForSpeech(rawText);
+            if (!cleanedText || token !== speechPlayToken) return;
 
             const apiKey = localStorage.getItem('g_api_key');
-            const voiceName = localStorage.getItem('g_voice_name') || 'en-US-Neural2-F';
-
             const btnIcon = document.getElementById('tts-btn-icon');
-            btnIcon.innerText = "⏳";
+            if (btnIcon && token === speechPlayToken) btnIcon.innerText = "⏳";
 
             if (apiKey) {
                 const url = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${apiKey}`;
                 const requestBody = {
                     input: { text: cleanedText },
-                    voice: { languageCode: 'en-US', name: voiceName },
+                    voice: { languageCode: 'en-US', name: voiceCfg.googleVoice },
                     audioConfig: { audioEncoding: 'MP3', speakingRate: selectedSpeed }
                 };
 
@@ -547,60 +626,103 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(requestBody)
                     });
-                    if (currentToken !== speechPlayToken) return;
+                    if (token !== speechPlayToken) return;
 
                     const data = await response.json();
-                    if (currentToken !== speechPlayToken) return;
+                    if (token !== speechPlayToken) return;
 
                     if (data.audioContent) {
-                        const audio = new Audio("data:audio/mp3;base64," + data.audioContent);
-                        audio.playbackRate = selectedSpeed;
-                        audio.loop = loop;
-                        currentAudioObject = audio;
-
-                        audio.onended = () => {
-                            if (currentToken === speechPlayToken && !audio.loop) {
-                                btnIcon.innerText = "🔊";
+                        await new Promise((resolve) => {
+                            if (token !== speechPlayToken) {
+                                resolve();
+                                return;
                             }
-                        };
-                        audio.onerror = () => {
-                            if (currentToken === speechPlayToken) {
-                                playBrowserTTS(cleanedText, loop, currentToken);
-                            }
-                        };
+                            const audio = new Audio("data:audio/mp3;base64," + data.audioContent);
+                            audio.playbackRate = selectedSpeed;
+                            audio.loop = false;
+                            currentAudioObject = audio;
 
-                        const playPromise = audio.play();
-                        if (playPromise !== undefined) {
-                            await playPromise;
-                        }
-                        if (currentToken === speechPlayToken) {
-                            btnIcon.innerText = "🔊";
-                        }
-                    } else {
-                        playBrowserTTS(cleanedText, loop, currentToken);
+                            const finishPlay = () => {
+                                if (currentAudioObject === audio) currentAudioObject = null;
+                                resolve();
+                            };
+
+                            audio.onended = finishPlay;
+                            audio.onerror = async () => {
+                                if (currentAudioObject === audio) currentAudioObject = null;
+                                if (token === speechPlayToken) {
+                                    await playBrowserSingle(cleanedText, voiceCfg, token);
+                                }
+                                resolve();
+                            };
+
+                            if (btnIcon && token === speechPlayToken) btnIcon.innerText = "🔊";
+                            const playPromise = audio.play();
+                            if (playPromise && typeof playPromise.catch === 'function') {
+                                playPromise.catch(async () => {
+                                    if (currentAudioObject === audio) currentAudioObject = null;
+                                    if (token === speechPlayToken) {
+                                        await playBrowserSingle(cleanedText, voiceCfg, token);
+                                    }
+                                    resolve();
+                                });
+                            }
+                        });
+                        return;
                     }
-                } catch (e) {
-                    if (currentToken === speechPlayToken) {
-                        playBrowserTTS(cleanedText, loop, currentToken);
-                    }
-                }
-            } else {
-                playBrowserTTS(cleanedText, loop, currentToken);
+                } catch (_) {}
+            }
+
+            if (token === speechPlayToken) {
+                if (btnIcon) btnIcon.innerText = "🔊";
+                await playBrowserSingle(cleanedText, voiceCfg, token);
             }
         }
 
-        // 현재 단계에 맞는 음성 재생 (Step 1, 3: 주제 전체 문장 / Step 2: 현재 보고 있는 1개 문장)
+        // 여러 문장(대화형 포함)을 한 번씩 순차 재생 (무한 반복 없음)
+        async function speakSentenceQueue(items) {
+            stopAllAudio();
+            const token = speechPlayToken;
+            const btnIcon = document.getElementById('tts-btn-icon');
+
+            for (let i = 0; i < items.length; i++) {
+                if (token !== speechPlayToken) return;
+                const item = items[i];
+                const voiceCfg = getVoiceConfigForSpeaker(item.useSecondaryVoice);
+                await playSingleItem(item.text, voiceCfg, token);
+            }
+
+            if (token === speechPlayToken && btnIcon) {
+                btnIcon.innerText = "🔊";
+            }
+        }
+
+        // 텍스트 직접 재생 헬퍼 (표현/패턴 터치 등)
+        function speakSpecificText(customText, useSecondaryVoice = false) {
+            stopAllAudio();
+            const token = speechPlayToken;
+            const voiceCfg = getVoiceConfigForSpeaker(useSecondaryVoice);
+            playSingleItem(customText, voiceCfg, token).finally(() => {
+                const btnIcon = document.getElementById('tts-btn-icon');
+                if (token === speechPlayToken && btnIcon) btnIcon.innerText = "🔊";
+            });
+        }
+
+        // 현재 단계에 맞는 음성 재생 (Step 1, 3: 전체 문장 한 번 순차 재생 / Step 2: 현재 문장 1회 재생)
         function speakCurrentContent() {
             const topic = topicsData[currentTopicIdx] || topicsData[0];
             if (!topic || !topic.sentences || topic.sentences.length === 0) return;
 
             if (currentStepIdx === 1) {
                 const sub = topic.sentences[currentSubSentenceIdx] || topic.sentences[0];
-                speakSpecificText(sub.en, false);
+                const useSec = isSecondarySpeaker(sub.speaker, currentSubSentenceIdx);
+                speakSpecificText(sub.en, useSec);
             } else {
-                const fullScript = topic.sentences.map(s => s.en).join(' ');
-                const isLoop = (currentStepIdx === 2);
-                speakSpecificText(fullScript, isLoop);
+                const queue = topic.sentences.map((s, idx) => ({
+                    text: s.en,
+                    useSecondaryVoice: isSecondarySpeaker(s.speaker, idx)
+                }));
+                speakSentenceQueue(queue);
             }
         }
 
@@ -653,12 +775,15 @@
                 if (currentStepIdx === 0) {
                     contentDisplay.innerHTML = `<span class="text-slate-400 text-lg sm:text-xl font-medium">🎧 화면을 보지 말고 전체 스크립트를 귀로만 들어보세요</span>`;
                 } else if (currentStepIdx === 1) {
+                    const speakerLabel = isSecondarySpeaker(activeSub.speaker, currentSubSentenceIdx) ? "화자 B" : "화자 A";
                     contentDisplay.innerHTML = `
-                        <div class="text-indigo-600 text-xs sm:text-sm font-bold mb-2">문장 ${currentSubSentenceIdx + 1} / ${subSentences.length}</div>
+                        <div class="text-indigo-600 text-xs sm:text-sm font-bold mb-2">문장 ${currentSubSentenceIdx + 1} / ${subSentences.length} · ${speakerLabel}</div>
                         <div>${formatSlashesForDisplay(activeSub.en)}</div>
                     `;
                 } else {
-                    contentDisplay.innerHTML = formatSlashesForDisplay(targetEnRaw);
+                    contentDisplay.innerHTML = subSentences
+                        .map(s => `<div>${formatSlashesForDisplay(s.en)}</div>`)
+                        .join('<div class="h-2"></div>');
                 }
             }
 
@@ -714,7 +839,7 @@
             }
         }
 
-        // 단계 및 문장 순차 이동 로직 (사용자 클릭 이벤트 컨텍스트 안에서 즉시 재생 호출)
+        // 단계 및 문장 순차 이동 로직
         function changeStep(direction) {
             const topic = topicsData[currentTopicIdx] || topicsData[0];
             const subSentences = topic.sentences || [];
@@ -846,3 +971,4 @@
     </script>
 </body>
 </html>
+분석 중
